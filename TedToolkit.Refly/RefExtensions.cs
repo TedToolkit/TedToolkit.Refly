@@ -10,7 +10,7 @@ using System.Runtime.CompilerServices;
 namespace TedToolkit.Refly;
 
 /// <summary>
-/// Extension methods for wrapping structs in <see cref="Ref{TStruct}"/> and <see cref="DisposableRef{TStruct}"/>.
+/// Extension methods for wrapping structs.
 /// </summary>
 public static class RefExtensions
 {
@@ -20,6 +20,7 @@ public static class RefExtensions
     /// <param name="this">The struct value to wrap.</param>
     /// <typeparam name="TStruct">The type of the struct to wrap.</typeparam>
     /// <returns>A new <see cref="Ref{TStruct}"/> wrapping the value.</returns>
+    [Obsolete("Use new System.Runtime.CompilerServices.StrongBox<T>(value) instead. ToRef() will be removed in a future release.")]
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public static Ref<TStruct> ToRef<TStruct>(this TStruct @this)
         where TStruct : struct

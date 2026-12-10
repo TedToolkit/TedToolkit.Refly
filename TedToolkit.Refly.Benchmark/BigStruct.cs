@@ -1,22 +1,18 @@
-using System.Runtime.CompilerServices;
-
 namespace TedToolkit.Refly.Benchmark;
 
 /// <summary>
-///
+/// A mutable disposable value used by both benchmark cases.
 /// </summary>
-[InlineArray(1)]
-public struct BigStruct
+public struct BigStruct : IDisposable
 {
     /// <summary>
-    ///
+    /// The current value.
     /// </summary>
-    public byte Value;
+    public int Value;
 
-    /// <summary>
-    ///
-    /// </summary>
-    public void DoSomething()
+    /// <inheritdoc />
+    public void Dispose()
     {
+        Value = -Value;
     }
 }

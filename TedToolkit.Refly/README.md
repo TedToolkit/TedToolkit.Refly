@@ -1,6 +1,6 @@
 # TedToolkit.Refly
 
-A lightweight .NET library that wraps value types (structs) in heap-allocated classes, allowing you to hold mutable references to structs in contexts where `ref struct` cannot be used — such as storing in collections, fields, or across `async` boundaries.
+A .NET library for holding a disposable struct in an object. `DisposableRef<T>` exposes the stored struct by writable reference and disposes that same struct when the wrapper is disposed.
 
 ## Installation
 
@@ -10,53 +10,17 @@ dotnet add package TedToolkit.Refly
 
 ## Usage
 
-### Wrapping a struct with `Ref<T>`
-
-```csharp
-using TedToolkit.Refly;
-
-var myStruct = new MyStruct { X = 10, Y = 20 };
-
-// Wrap the struct in a Ref<T>
-var wrapped = new Ref<MyStruct>(myStruct);
-
-// Access the struct by reference
-ref MyStruct value = ref wrapped.Value;
-value.X = 42;
-
-Console.WriteLine(wrapped.Value.X); // 42
-```
-
-### Using extension methods
-
-```csharp
-using TedToolkit.Refly;
-
-var wrapped = new MyStruct { X = 10 }.ToRef();
-
-wrapped.Value.X = 42;
-```
-
-### Wrapping a disposable struct with `DisposableRef<T>`
-
 ```csharp
 using TedToolkit.Refly;
 
 using var wrapped = new MyDisposableStruct().ToDisposableRef();
-
-wrapped.Value.DoWork();
-// Dispose() is called automatically on the wrapped struct
+ref var stored = ref wrapped.Value;
+stored.DoWork();
 ```
 
+Disposing `wrapped` calls `Dispose()` on the struct that `stored` refers to. You can also create the wrapper with `new DisposableRef<MyDisposableStruct>(value)`.
+
 ## API Reference
-
-### `Ref<TStruct>` where `TStruct : struct`
-
-| Member | Description |
-|--------|-------------|
-| `Ref(scoped in TStruct value)` | Creates a new wrapper around the given struct value. |
-| `ref TStruct Value { get; }` | Returns a mutable reference to the wrapped struct. |
-| `string? ToString()` | Returns the string representation of the wrapped struct. |
 
 ### `DisposableRef<TStruct>` where `TStruct : struct, IDisposable`
 
@@ -73,12 +37,17 @@ Implements `IDisposable`. Disposes the wrapped struct when disposed.
 
 | Method | Description |
 |--------|-------------|
-| `Ref<TStruct> ToRef<TStruct>(this TStruct)` | Extension method to wrap any struct in a `Ref<T>`. |
 | `DisposableRef<TStruct> ToDisposableRef<TStruct>(this TStruct)` | Extension method to wrap any disposable struct in a `DisposableRef<T>`. |
+
+## Migrating from `Ref<T>`
+
+`Ref<T>` and `ToRef()` are obsolete. For mutable struct storage, replace `value.ToRef()` or `new Ref<T>(value)` with `new StrongBox<T>(value)` from `System.Runtime.CompilerServices`. You can still write `ref var stored = ref box.Value`. To format the stored value, call `box.Value.ToString()`.
+
+Applications using a `TedToolkit.Scopes` version that depends on Refly should keep a Refly version that exposes `Ref<T>` until they upgrade to a Scopes release that has dropped the dependency.
 
 ## Supported Frameworks
 
-- .NET 6.0, 7.0, 8.0, 9.0, 10.0
+- .NET 6.0, 7.0, 8.0, 9.0, 10.0, 11.0
 - .NET Framework 4.7.2, 4.8
 - .NET Standard 2.0, 2.1
 

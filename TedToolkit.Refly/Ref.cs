@@ -14,6 +14,7 @@ namespace TedToolkit.Refly;
 /// </summary>
 /// <typeparam name="TStruct">The type of the struct to wrap.</typeparam>
 /// <param name="value">The struct value to wrap.</param>
+[Obsolete("Use System.Runtime.CompilerServices.StrongBox<T> for mutable struct storage. Ref<T> will be removed in a future release.")]
 public sealed class Ref<TStruct>(scoped in TStruct value)
     where TStruct : struct
 {
