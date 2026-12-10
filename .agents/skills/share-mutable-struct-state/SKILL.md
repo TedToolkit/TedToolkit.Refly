@@ -6,12 +6,13 @@ description: >-
 
 # Share Mutable Struct State
 
-Both wrappers copy the initial struct value into shared storage. Holders of the same wrapper can then read or mutate that stored value.
+The boxes copy the initial struct value into shared storage. Holders of the same wrapper can then read or mutate that stored value.
 
 ## Workflow
 
 - Use `StrongBox<T>` from `System.Runtime.CompilerServices` when callers need shared mutable storage.
-- Use `ToDisposableStrongBox()` when the wrapper owns a disposable struct. Dispose the wrapper at the ownership boundary.
+- Use `ToDisposableStrongBox()` with `IDisposable` structs and `using`.
+- Use `ToAsyncDisposableStrongBox()` with `IAsyncDisposable` structs and `await using`.
 - Take a writable reference to `Value` when updating through a local so the mutation reaches the stored struct.
 
 ## Shared storage
@@ -35,6 +36,13 @@ ref var stored = ref wrapped.Value;
 stored.DoWork();
 ```
 
+```csharp
+using TedToolkit.Refly;
+
+await using var wrapped = new MyAsyncDisposableStruct().ToAsyncDisposableStrongBox();
+wrapped.Value.DoWork();
+```
+
 ## Check the result
 
-Exercise two holders of the same wrapper and verify that both observe a by-reference mutation. For `DisposableStrongBox<T>`, check that disposal acts on the stored value after the mutation.
+Exercise two holders of the same wrapper and verify that both observe a by-reference mutation. For either disposable box, check that disposal operates on the stored value after the mutation.

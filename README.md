@@ -3,7 +3,7 @@
 [![Build](https://github.com/TedToolkit/TedToolkit.Refly/actions/workflows/build.yml/badge.svg)](https://github.com/TedToolkit/TedToolkit.Refly/actions/workflows/build.yml)
 [![NuGet](https://img.shields.io/nuget/v/TedToolkit.Refly)](https://www.nuget.org/packages/TedToolkit.Refly)
 
-`DisposableStrongBox<T>` extends the .NET `StrongBox<T>` with disposal for struct values. Edit the struct through the inherited `Value` field and dispose the box to dispose that same struct.
+Refly provides synchronous and asynchronous disposal for structs stored in a `StrongBox<T>`. Both boxes expose the stored struct through the inherited writable `Value` field.
 
 ## Installation
 
@@ -12,6 +12,8 @@ dotnet add package TedToolkit.Refly
 ```
 
 ## Usage
+
+### Synchronous disposal
 
 ```csharp
 using TedToolkit.Refly;
@@ -22,6 +24,19 @@ stored.DoWork();
 ```
 
 Disposing `wrapped` calls `Dispose()` on the struct that `stored` refers to. You can also create the wrapper with `new DisposableStrongBox<MyDisposableStruct>(value)`.
+
+### Asynchronous disposal
+
+Use `AsyncDisposableStrongBox<T>` with structs that implement `IAsyncDisposable`.
+
+```csharp
+using TedToolkit.Refly;
+
+await using var wrapped = new MyAsyncDisposableStruct().ToAsyncDisposableStrongBox();
+wrapped.Value.DoWork();
+```
+
+`DisposeAsync()` invokes disposal on the stored struct and returns its `ValueTask`.
 
 ## Migrating from earlier versions
 
@@ -35,6 +50,8 @@ Applications using a Scopes release that depends on Refly must upgrade Scopes be
 - .NET 6.0, 7.0, 8.0, 9.0, 10.0, 11.0
 - .NET Framework 4.7.2, 4.8
 - .NET Standard 2.0, 2.1
+
+Refly uses `Microsoft.Bcl.AsyncInterfaces` to provide the async API on .NET Framework and .NET Standard 2.0.
 
 ## License
 
