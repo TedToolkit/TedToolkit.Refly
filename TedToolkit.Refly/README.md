@@ -1,6 +1,6 @@
 # TedToolkit.Refly
 
-A .NET library for holding a disposable struct in an object. `DisposableRef<T>` exposes the stored struct by writable reference and disposes that same struct when the wrapper is disposed.
+`DisposableStrongBox<T>` extends the .NET `StrongBox<T>` with disposal for struct values. Edit the struct through the inherited `Value` field and dispose the box to dispose that same struct.
 
 ## Installation
 
@@ -13,37 +13,36 @@ dotnet add package TedToolkit.Refly
 ```csharp
 using TedToolkit.Refly;
 
-using var wrapped = new MyDisposableStruct().ToDisposableRef();
+using var wrapped = new MyDisposableStruct().ToDisposableStrongBox();
 ref var stored = ref wrapped.Value;
 stored.DoWork();
 ```
 
-Disposing `wrapped` calls `Dispose()` on the struct that `stored` refers to. You can also create the wrapper with `new DisposableRef<MyDisposableStruct>(value)`.
+Disposing `wrapped` calls `Dispose()` on the struct that `stored` refers to. You can also create the wrapper with `new DisposableStrongBox<MyDisposableStruct>(value)`.
 
 ## API Reference
 
-### `DisposableRef<TStruct>` where `TStruct : struct, IDisposable`
-
-Implements `IDisposable`. Disposes the wrapped struct when disposed.
+### `DisposableStrongBox<TStruct>` where `TStruct : struct, IDisposable`
 
 | Member | Description |
 |--------|-------------|
-| `DisposableRef(scoped in TStruct value)` | Creates a new wrapper around the given disposable struct value. |
-| `ref TStruct Value { get; }` | Returns a mutable reference to the wrapped struct. |
+| `DisposableStrongBox(scoped in TStruct value)` | Creates a new wrapper around the given disposable struct value. |
+| `TStruct Value` | Inherited writable field. Use `ref var stored = ref box.Value` to edit the stored struct through a reference. |
 | `void Dispose()` | Disposes the wrapped struct. |
 | `string? ToString()` | Returns the string representation of the wrapped struct. |
 
-### `RefExtensions`
+### `DisposableStrongBoxExtensions`
 
 | Method | Description |
 |--------|-------------|
-| `DisposableRef<TStruct> ToDisposableRef<TStruct>(this TStruct)` | Extension method to wrap any disposable struct in a `DisposableRef<T>`. |
+| `DisposableStrongBox<TStruct> ToDisposableStrongBox<TStruct>(this TStruct)` | Extension method to wrap any disposable struct in a `DisposableStrongBox<T>`. |
 
-## Migrating from `Ref<T>`
+## Migrating from earlier versions
 
-`Ref<T>` and `ToRef()` are obsolete. For mutable struct storage, replace `value.ToRef()` or `new Ref<T>(value)` with `new StrongBox<T>(value)` from `System.Runtime.CompilerServices`. You can still write `ref var stored = ref box.Value`. To format the stored value, call `box.Value.ToString()`.
+- Replace `value.ToRef()` or `new Ref<T>(value)` with `new StrongBox<T>(value)` from `System.Runtime.CompilerServices`. Use `box.Value.ToString()` to format the stored value.
+- Replace `DisposableRef<T>` with `DisposableStrongBox<T>` and `ToDisposableRef()` with `ToDisposableStrongBox()`. For explicit static calls, use `DisposableStrongBoxExtensions`.
 
-Applications using a `TedToolkit.Scopes` version that depends on Refly should keep a Refly version that exposes `Ref<T>` until they upgrade to a Scopes release that has dropped the dependency.
+Applications using a Scopes release that depends on Refly must upgrade Scopes before adopting this Refly version or stay on a compatible Refly version.
 
 ## Supported Frameworks
 

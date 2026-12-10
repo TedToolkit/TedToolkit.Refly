@@ -11,7 +11,7 @@ Both wrappers copy the initial struct value into shared storage. Holders of the 
 ## Workflow
 
 - Use `StrongBox<T>` from `System.Runtime.CompilerServices` when callers need shared mutable storage.
-- Use `ToDisposableRef()` when the wrapper owns a disposable struct. Dispose the wrapper at the ownership boundary.
+- Use `ToDisposableStrongBox()` when the wrapper owns a disposable struct. Dispose the wrapper at the ownership boundary.
 - Take a writable reference to `Value` when updating through a local so the mutation reaches the stored struct.
 
 ## Shared storage
@@ -30,11 +30,11 @@ Console.WriteLine(box.Value); // 42
 ```csharp
 using TedToolkit.Refly;
 
-using var wrapped = new MyDisposableStruct().ToDisposableRef();
+using var wrapped = new MyDisposableStruct().ToDisposableStrongBox();
 ref var stored = ref wrapped.Value;
 stored.DoWork();
 ```
 
 ## Check the result
 
-Exercise two holders of the same wrapper and verify that both observe a by-reference mutation. For `DisposableRef<T>`, check that disposal acts on the stored value after the mutation.
+Exercise two holders of the same wrapper and verify that both observe a by-reference mutation. For `DisposableStrongBox<T>`, check that disposal acts on the stored value after the mutation.

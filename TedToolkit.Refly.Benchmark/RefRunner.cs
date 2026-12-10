@@ -25,12 +25,12 @@ public class RefRunner
     }
 
     /// <summary>
-    /// Stores, mutates, and disposes the struct through a <see cref="DisposableRef{TStruct}"/>.
+    /// Stores, mutates, and disposes the struct through a <see cref="DisposableStrongBox{TStruct}"/>.
     /// </summary>
     [Benchmark]
-    public DisposableRef<BigStruct> DisposableRefWithForwardedDisposal()
+    public DisposableStrongBox<BigStruct> DisposableStrongBoxWithForwardedDisposal()
     {
-        var item = _value.ToDisposableRef();
+        var item = _value.ToDisposableStrongBox();
         item.Value.Value++;
         item.Dispose();
         return item;

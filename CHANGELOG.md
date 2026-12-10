@@ -2,9 +2,12 @@
 
 ## Unreleased
 
-### Deprecated
+### Breaking changes
 
-`Ref<T>` and `ToRef()` now produce compiler warnings. Existing binaries can still use either API. For mutable struct storage, replace `value.ToRef()` or `new Ref<T>(value)` with `new StrongBox<T>(value)`.
+- `Ref<T>` and `ToRef()` have been removed. Use `System.Runtime.CompilerServices.StrongBox<T>` for mutable struct storage.
+- `DisposableRef<T>` and `ToDisposableRef()` have been replaced by `DisposableStrongBox<T>` and `ToDisposableStrongBox()`. The extension method is declared in `DisposableStrongBoxExtensions`.
+
+These changes break source and binary compatibility. Update and recompile projects and dependencies that use the old APIs.
 
 ```csharp
 using System.Runtime.CompilerServices;
@@ -15,10 +18,6 @@ ref int stored = ref box.Value;
 stored = 42;
 ```
 
-The `Value` field still supports writable references. If you relied on `Ref<T>.ToString()` forwarding to the stored struct, use `box.Value.ToString()`. Use `DisposableRef<T>` or `ToDisposableRef()` when the wrapper must dispose the stored struct.
+`DisposableStrongBox<T>` inherits the writable `Value` field and disposes the struct stored there. `DisposableStrongBox<T>.ToString()` forwards to the stored struct. With `StrongBox<T>`, use `box.Value.ToString()` for that behavior.
 
-### Planned breaking release
-
-Removing `Ref<T>` and `ToRef()` will break source and binary compatibility. Migrate and recompile projects that use either API, including dependencies compiled against them.
-
-Publish a [`TedToolkit.Scopes` release](https://github.com/TedToolkit/TedToolkit.Scopes/issues/12) that uses `StrongBox<TScope>` in `ValueScope<TScope>` and drops its Refly dependency before publishing the removal. Applications on older Scopes releases must upgrade Scopes first or stay on a Refly version that exposes `Ref<T>`.
+Publish a [Scopes release that removes its Refly dependency](https://github.com/TedToolkit/TedToolkit.Scopes/issues/12) before publishing this Refly release. Applications on older Scopes versions must upgrade Scopes first or keep a compatible Refly version.

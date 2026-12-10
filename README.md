@@ -3,7 +3,7 @@
 [![Build](https://github.com/TedToolkit/TedToolkit.Refly/actions/workflows/build.yml/badge.svg)](https://github.com/TedToolkit/TedToolkit.Refly/actions/workflows/build.yml)
 [![NuGet](https://img.shields.io/nuget/v/TedToolkit.Refly)](https://www.nuget.org/packages/TedToolkit.Refly)
 
-A .NET library for holding a disposable struct in an object. `DisposableRef<T>` exposes the stored struct by writable reference and disposes that same struct when the wrapper is disposed.
+`DisposableStrongBox<T>` extends the .NET `StrongBox<T>` with disposal for struct values. Edit the struct through the inherited `Value` field and dispose the box to dispose that same struct.
 
 ## Installation
 
@@ -16,18 +16,19 @@ dotnet add package TedToolkit.Refly
 ```csharp
 using TedToolkit.Refly;
 
-using var wrapped = new MyDisposableStruct().ToDisposableRef();
+using var wrapped = new MyDisposableStruct().ToDisposableStrongBox();
 ref var stored = ref wrapped.Value;
 stored.DoWork();
 ```
 
-Disposing `wrapped` calls `Dispose()` on the struct that `stored` refers to. You can also create the wrapper with `new DisposableRef<MyDisposableStruct>(value)`.
+Disposing `wrapped` calls `Dispose()` on the struct that `stored` refers to. You can also create the wrapper with `new DisposableStrongBox<MyDisposableStruct>(value)`.
 
-## Migrating from `Ref<T>`
+## Migrating from earlier versions
 
-`Ref<T>` and `ToRef()` are obsolete. For mutable struct storage, replace `value.ToRef()` or `new Ref<T>(value)` with `new StrongBox<T>(value)` from `System.Runtime.CompilerServices`. You can still write `ref var stored = ref box.Value`. To format the stored value, call `box.Value.ToString()`.
+- Replace `value.ToRef()` or `new Ref<T>(value)` with `new StrongBox<T>(value)` from `System.Runtime.CompilerServices`. Use `box.Value.ToString()` to format the stored value.
+- Replace `DisposableRef<T>` with `DisposableStrongBox<T>` and `ToDisposableRef()` with `ToDisposableStrongBox()`. For explicit static calls, use `DisposableStrongBoxExtensions`.
 
-Applications using a `TedToolkit.Scopes` version that depends on Refly should keep a Refly version that exposes `Ref<T>` until they upgrade to a Scopes release that has dropped the dependency. See the [release notes](CHANGELOG.md) for the removal plan.
+Applications using a Scopes release that depends on Refly must upgrade Scopes before adopting this Refly version or stay on a compatible Refly version. See the [release notes](CHANGELOG.md) for compatibility details.
 
 ## Supported Frameworks
 
