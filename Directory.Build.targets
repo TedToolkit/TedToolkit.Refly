@@ -1,11 +1,12 @@
 <Project>
   <Target Name="_OverrideTedToolkitStyleCopLicense" BeforeTargets="BeforeCompile">
     <ItemGroup>
-      <_TedToolkitStyleCop Include="@(AdditionalFiles)" Condition="'%(Filename)%(Extension)' == 'stylecop.json'" />
+      <_TedToolkitStyleCop Include="@(AdditionalFiles)"
+                           Condition="'%(AdditionalFiles.Link)' == 'stylecop.json' or $([System.String]::Copy('%(AdditionalFiles.Identity)').Replace('\', '/').ToLowerInvariant().EndsWith('/stylecop.json')) or '%(AdditionalFiles.Identity)' == 'stylecop.json'" />
     </ItemGroup>
     <PropertyGroup Condition="'@(_TedToolkitStyleCop)' != ''">
-      <_TedToolkitStyleCopSource>%(_TedToolkitStyleCop.FullPath)</_TedToolkitStyleCopSource>
-      <_TedToolkitStyleCopText>$([System.IO.File]::ReadAllText('$(_TedToolkitStyleCopSource)'))</_TedToolkitStyleCopText>
+      <_TedToolkitStyleCopSource>$([System.IO.Path]::GetFullPath($([System.String]::Copy('%(_TedToolkitStyleCop.FullPath)').Replace('\', '/'))))</_TedToolkitStyleCopSource>
+      <_TedToolkitStyleCopText Condition="$([System.IO.File]::Exists('$(_TedToolkitStyleCopSource)'))">$([System.IO.File]::ReadAllText('$(_TedToolkitStyleCopSource)'))</_TedToolkitStyleCopText>
     </PropertyGroup>
     <PropertyGroup Condition="'$(_TedToolkitStyleCopText)' != '' and $(_TedToolkitStyleCopText.Contains('LGPL-3.0'))">
       <_TedToolkitMitStyleCopPath>$(IntermediateOutputPath)stylecop.json</_TedToolkitMitStyleCopPath>
