@@ -6,6 +6,8 @@
     <TargetFrameworks>$(TargetFrameworks);net11.0</TargetFrameworks>
   </PropertyGroup>
   <PropertyGroup>
+    <Description>Synchronous and asynchronous disposable StrongBox&lt;T&gt; wrappers for storing and disposing mutable structs on the heap.</Description>
+    <PackageTags>strongbox;struct;ref;disposable;async-disposable;aot</PackageTags>
     <IsAotCompatible Condition="$([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net8.0'))">true</IsAotCompatible>
   </PropertyGroup>
 
