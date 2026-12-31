@@ -79,4 +79,4 @@ Refly uses `Microsoft.Bcl.AsyncInterfaces` to provide the async API on .NET Fram
 
 ## License
 
-This project is licensed under the [LGPL-3.0](https://www.gnu.org/licenses/lgpl-3.0.html) license.
+This project is licensed under the [MIT](https://opensource.org/licenses/MIT) license.
